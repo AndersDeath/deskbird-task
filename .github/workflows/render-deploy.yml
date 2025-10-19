@@ -1,0 +1,63 @@
+name: Deploy to Render
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 🛠️ Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🧩 Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 8
+
+      - name: 🧱 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: 🔍 Verify pnpm installation
+        run: pnpm --version
+
+      - name: Add pnpm to PATH
+        run: echo "$(pnpm store path --global)/bin" >> $GITHUB_PATH
+
+      - name: 📦 Install dependencies
+        run: |
+          export CI=false
+          pnpm install --no-frozen-lockfile
+
+      - name: 🏗️ Build Backend
+        run: |
+          cd apps/backend
+          pnpm build
+
+      - name: 🧱 Build Frontend
+        run: |
+          cd apps/frontend
+          pnpm run build:prod
+
+      - name: 🚀 Deploy notification
+        run: |
+          echo "✅ Build successful!"
+          echo "📦 Backend built: apps/backend/dist"
+          echo "📦 Frontend built: apps/frontend/dist"
+          echo "🚀 Render will auto-deploy from this commit"
+          echo ""
+          echo "Monitor deployment at:"
+          echo "https://dashboard.render.com"
+
+      - name: 📝 Post-deploy info
+        if: success()
+        run: |
+          echo "::notice::Deployment triggered successfully"
+          echo "::notice::Check Render dashboard for deployment status"

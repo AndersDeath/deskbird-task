@@ -1,0 +1,47 @@
+.field {
+  margin-bottom: 1.5rem;
+
+  label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: #333;
+  }
+
+  .p-error {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+  }
+}
+
+.button-container {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid #dee2e6;
+}
+
+::ng-deep .p-dialog {
+  .p-dialog-content {
+    padding: 1.5rem;
+  }
+
+  .p-dialog-mask {
+    background-color: rgba(0, 0, 0, 0.4);
+    z-index: 1100;
+  }
+
+  .p-dialog-content {
+    position: relative;
+    z-index: 1101;
+  }
+}
+
+::ng-deep .p-password,
+::ng-deep .p-select {
+  width: 100%;
+}
+

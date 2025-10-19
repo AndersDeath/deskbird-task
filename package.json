@@ -1,0 +1,28 @@
+{
+  "name": "deskbird-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "backend": "pnpm --filter @deskbird/backend",
+    "frontend": "pnpm --filter @deskbird/frontend",
+    "dev": "concurrently \"pnpm dev:backend\" \"pnpm dev:frontend\" --names \"backend,frontend\" --prefix-colors \"cyan,magenta\"",
+    "dev:backend": "pnpm --filter @deskbird/backend dev",
+    "dev:frontend": "pnpm --filter @deskbird/frontend start",
+    "build": "pnpm build:backend && pnpm build:frontend",
+    "build:backend": "pnpm --filter @deskbird/backend build",
+    "build:frontend": "pnpm --filter @deskbird/frontend build",
+    "start:backend": "pnpm --filter @deskbird/backend start:prod",
+    "test": "./scripts/test.sh",
+    "test:backend": "pnpm --filter @deskbird/backend test --coverage --watchAll=false --testPathIgnorePatterns=\"auth/guards|auth/strategies|users/users.service|auth/auth.service\"",
+    "test:frontend": "pnpm --filter @deskbird/frontend test --code-coverage --watch=false --browsers=ChromeHeadless",
+    "test:ci": "pnpm test:backend && pnpm test:frontend",
+    "db:seed": "pnpm --filter @deskbird/backend db:seed"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

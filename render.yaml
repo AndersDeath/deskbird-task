@@ -1,0 +1,90 @@
+databases:
+  - name: deskbird-postgres
+    databaseName: deskbird
+    user: deskbird
+    plan: free
+    region: oregon
+
+services:
+  # =============================
+  # 🧠 Backend API
+  # =============================
+  - type: web
+    name: deskbird-backend
+    runtime: node
+    plan: free
+    buildCommand: >
+      cd apps/backend &&
+      export CI=false &&
+      pnpm install &&
+      pnpm build &&
+      pnpm run db:seed:sql:render
+    startCommand: cd apps/backend && node dist/main.js
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: DATABASE_HOST
+        fromDatabase:
+          name: deskbird-postgres
+          property: host
+      - key: DATABASE_PORT
+        fromDatabase:
+          name: deskbird-postgres
+          property: port
+      - key: DATABASE_USER
+        fromDatabase:
+          name: deskbird-postgres
+          property: user
+      - key: DATABASE_PASSWORD
+        fromDatabase:
+          name: deskbird-postgres
+          property: password
+      - key: DATABASE_NAME
+        fromDatabase:
+          name: deskbird-postgres
+          property: database
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 1d
+      - key: ALLOWED_ORIGINS
+        value: https://deskbird-frontend.onrender.com
+    autoDeployTrigger: commit
+
+  # =============================
+  # 💻 Frontend Static Site
+  # =============================
+  - type: web
+    name: deskbird-frontend
+    runtime: static
+    buildCommand: >
+      cd apps/frontend &&
+      export CI=false &&
+      pnpm install &&
+      pnpm run build:prod
+    staticPublishPath: ./apps/frontend/dist/frontend/browser
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-XSS-Protection
+        value: 1; mode=block
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: NODE_ENV
+        value: production
+    autoDeployTrigger: commit

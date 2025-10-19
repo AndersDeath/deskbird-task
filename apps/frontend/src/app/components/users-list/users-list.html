@@ -1,0 +1,116 @@
+<div class="users-list-container">
+  <p-toast></p-toast>
+  <p-confirmDialog></p-confirmDialog>
+
+  <div class="header">
+    <h1>User Management</h1>
+    <div class="header-actions">
+      @if (currentUser$ | async; as currentUser) {
+        <span class="current-user">
+          Welcome, {{ currentUser.firstName }} {{ currentUser.lastName }}
+          <p-tag [value]="currentUser.role" [severity]="getRoleSeverity(currentUser.role)"></p-tag>
+        </span>
+      }
+      @if (isAdmin$ | async) {
+        <p-button
+          label="Add User"
+          icon="pi pi-plus"
+          (onClick)="createUser()"
+          styleClass="p-button-success"
+        ></p-button>
+      }
+      <p-button
+        label="Logout"
+        icon="pi pi-sign-out"
+        (onClick)="logout()"
+        styleClass="p-button-danger"
+      ></p-button>
+    </div>
+  </div>
+
+  @if (loading$ | async) {
+    <div class="loading-overlay">
+      <div class="loading-spinner">
+        <i class="pi pi-spin pi-spinner"></i>
+        <span>Processing...</span>
+      </div>
+    </div>
+  }
+
+  <p-card>
+    <p-table
+      [value]="(pagination$ | async)?.data || []"
+      [loading]="(paginationLoading$ | async) && !displayDialog"
+      [paginator]="true"
+      [rows]="pageSize"
+      [totalRecords]="totalRecords"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} users"
+      [rowsPerPageOptions]="[]"
+      [showPageLinks]="false"
+      [showFirstLastIcon]="true"
+      [showJumpToPageDropdown]="false"
+      [first]="(currentPage - 1) * pageSize"
+      (sort)="onSort($event)"
+      (onPage)="onPageChange($event)"
+      styleClass="p-datatable-gridlines"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th pSortableColumn="firstName">
+            Name <p-sortIcon field="firstName"></p-sortIcon>
+          </th>
+          <th pSortableColumn="email">
+            Email <p-sortIcon field="email"></p-sortIcon>
+          </th>
+          <th pSortableColumn="role">
+            Role <p-sortIcon field="role"></p-sortIcon>
+          </th>
+          @if (isAdmin$ | async) {
+            <th style="width: 200px">Actions</th>
+          }
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-user>
+        <tr>
+          <td>{{ user.firstName }} {{ user.lastName }}</td>
+          <td>{{ user.email }}</td>
+          <td>
+            <p-tag [value]="user.role" [severity]="getRoleSeverity(user.role)"></p-tag>
+          </td>
+          @if (isAdmin$ | async) {
+            <td>
+              <p-button
+                icon="pi pi-pencil"
+                (onClick)="editUser(user)"
+                styleClass="p-button-rounded p-button-text"
+                pTooltip="Edit"
+              ></p-button>
+              <p-button
+                icon="pi pi-trash"
+                (onClick)="deleteUser(user)"
+                styleClass="p-button-rounded p-button-text p-button-danger"
+                pTooltip="Delete"
+              ></p-button>
+            </td>
+          }
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td [attr.colspan]="(isAdmin$ | async) ? 4 : 3" class="text-center">
+            No users found
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-card>
+
+  @if (displayDialog) {
+    <app-user-dialog
+      [visible]="displayDialog"
+      [user]="selectedUser"
+      (onClose)="onDialogClose()"
+    ></app-user-dialog>
+  }
+</div>
